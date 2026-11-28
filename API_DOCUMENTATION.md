@@ -311,6 +311,7 @@ function prothesmiesNeasTaktikis(
 | `yliki` | `Yliki` | `'Μον'` | Subject-matter jurisdiction (court level). |
 | `topiki` | `Topiki` | `'Αθηνών'` | Territorial jurisdiction. Determines region-specific suspensions. |
 | `klisi` | `boolean` | `false` | `true` if this is a summons (klisi) rather than a new lawsuit (agogi). Affects protaseis calculation. |
+| `klisiParapompis` | `boolean` | `false` | `true` for a summons filed after a referral decision (implies `klisi`). For filings from 2026-01-01 every deadline is the earlier of the two disputed regimes (previous law vs N. 5221/2025): protaseis from the filing of the summons, paremvasi/paremvasiProsek 60/90 days from filing, epidosi 30 days. With `dikasimos`, `opsigeneis` and `opsigeneisAntikrousi` are returned together with `antikrousiArt269`. The `...Details` report the date under the new provisions. |
 | `mode` | `Mode` | `'neataktiki'` | `'neataktiki'` for regular procedure, `'eidikes'` for special procedures. |
 
 ### Return Type

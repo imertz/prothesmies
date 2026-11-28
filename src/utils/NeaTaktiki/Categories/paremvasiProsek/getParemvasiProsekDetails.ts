@@ -11,6 +11,7 @@ import {
 } from '../../../Various/checkEarlierOrLaterDate';
 import { getParemvasiProsekAddedDays } from './getParemvasiProsekAddedDays';
 import { checkIfIncluded } from '../../../Dikastiria/dikastiria';
+import { followsN5221 } from '../../regime';
 
 export const getParemvasiProsekDetails = (
   start: string,
@@ -32,7 +33,7 @@ export const getParemvasiProsekDetails = (
     ypologismos: string[];
     imeres: string[];
   } = { nomothesia: [], ypologismos: [], imeres: [] };
-  if (new Date(start).getTime() >= new Date('2026-01-01').getTime()) {
+  if (followsN5221(start, options)) {
     text.nomothesia = [
       `Αρθ. 238 § 1 ΚΠολΔ (Ν. 5221/2025). Παρεμβάσεις, προσεπικλήσεις, ανακοινώσεις και ανταγωγές στην περίπτωση του άρθρου 237 κατατίθενται και επιδίδονται σε όλους τους διαδίκους μέσα σε σαράντα (40) ημέρες από τη λήξη της προθεσμίας επίδοσης της αγωγής κατά την παρ. 2 του άρθρου 215. Παρεμβάσεις μετά από προσεπίκληση ή ανακοίνωση κατατίθενται και επιδίδονται σε όλους τους διαδίκους μέσα σε εβδομήντα (70) ημέρες από τη λήξη της ίδιας προθεσμίας. Οι παραπάνω προθεσμίες παρατείνονται κατά τριάντα (30) ημέρες για όλους τους διαδίκους αν ο αρχικός εναγόμενος ή κάποιος από τους ομοδίκους του διαμένει στο εξωτερικό ή είναι άγνωστης διαμονής. Βλ. Αρθ. 238 § 1 ΚΠολΔ, όπως αντικαταστάθηκε με το Ν. 5221/2025 (Α' 133/28-7-2025). Ισχύει για αγωγές και κλήσεις που κατατίθενται από 1/1/2026.`,
     ];

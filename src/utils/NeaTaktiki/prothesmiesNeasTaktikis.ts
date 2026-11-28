@@ -23,6 +23,12 @@ import { getOpsigeneisAntikrousiDetails } from './Categories/opsigeneisAntikrous
 import { getDikasimosWindow } from './Categories/dikasimos/getDikasimosWindow';
 import { getDikasimosDetails } from './Categories/dikasimos/getDikasimosDetails';
 
+import {
+  addKlisiParapompisNotes,
+  isDisputedKlisiParapompis,
+  isPostN5221,
+} from './regime';
+
 const N5221_EFFECTIVE_DATE = '2026-01-01';
 
 type Mode = 'neataktiki' | 'eidikes';
@@ -59,9 +65,6 @@ interface ProthesmiesNeasTaktikis {
   dikasimosCalculationDetails?: DeadlineDetails;
 }
 
-const isPostN5221 = (date: string): boolean =>
-  new Date(date).getTime() >= new Date(N5221_EFFECTIVE_DATE).getTime();
-
 export const prothesmiesNeasTaktikis = (
   katathesi: string,
   options?: Options
@@ -71,7 +74,9 @@ export const prothesmiesNeasTaktikis = (
   let topiki = options?.topiki ?? 'Αθηνών';
   let dikasimos = options?.dikasimos ?? undefined;
   let yliki = options?.yliki ?? 'Μον';
-  let klisi = options?.klisi ?? false;
+  // Η κλήση μετά από παραπομπή είναι κλήση, ό,τι κι αν δόθηκε στο klisi.
+  let klisiParapompis = options?.klisiParapompis ?? false;
+  let klisi = klisiParapompis || (options?.klisi ?? false);
   let mode = options?.mode ?? 'neataktiki';
 
   let optionsDefault: Options = {
@@ -81,13 +86,14 @@ export const prothesmiesNeasTaktikis = (
     yliki,
     dikasimos,
     klisi,
+    klisiParapompis,
     mode,
   };
 
   if (options !== undefined) {
     options.topiki = topiki;
   }
-  if (options && options?.klisi === undefined) {
+  if (options && options.klisi !== klisi) {
     options.klisi = klisi;
   }
   if (options && options?.mode === undefined) {
@@ -188,6 +194,10 @@ export const prothesmiesNeasTaktikis = (
   let opsigeneisAntikrousi: string | undefined = undefined;
   let antikrousiArt269: string | undefined = undefined;
 
+  // Κλήση μετά από παραπομπή από 1/1/2026: εμφανίζονται οι προθεσμίες και των
+  // δύο καθεστώτων που μετρούν από τη δικάσιμο (βλ. regime.ts).
+  const disputedKlisi = isDisputedKlisiParapompis(katathesi, activeOptions);
+
   if (activeOptions.dikasimos !== undefined) {
     if (isPostN5221(katathesi)) {
       // Ν. 5221/2025 (Αρθ. 269 § 3): Αντίκρουση 5 εργάσιμες ημέρες ΜΕΤΑ τη συζήτηση
@@ -204,7 +214,12 @@ export const prothesmiesNeasTaktikis = (
         ]),
       });
       antikrousiArt269 = antikrousiDate.toISOString().split('T')[0];
-    } else if (new Date(katathesi).getTime() >= new Date('2022-01-01').getTime()) {
+    }
+    if (
+      disputedKlisi ||
+      (!isPostN5221(katathesi) &&
+        new Date(katathesi).getTime() >= new Date('2022-01-01').getTime())
+    ) {
       // Προϊσχύον δίκαιο (Ν. 4842/2021): Οψιγενείς 20 ημέρες ΠΡΙΝ,
       // Αντίκρουση 10 ημέρες ΠΡΙΝ τον δικάσιμο
       opsigeneis = getOpsigeneis(activeOptions.dikasimos, activeOptions);
@@ -268,6 +283,18 @@ export const prothesmiesNeasTaktikis = (
         `5 εργάσιμες ημέρες μετά τη συζήτηση (δικάσιμο).`,
       ],
     };
+  }
+
+  if (disputedKlisi) {
+    const neo = prothesmiesNeasTaktikis(katathesi, {
+      ...activeOptions,
+      klisi: true,
+      klisiParapompis: false,
+    });
+    addKlisiParapompisNotes(
+      prothesmies as unknown as Record<string, unknown>,
+      neo as unknown as Record<string, unknown>
+    );
   }
 
   return prothesmies;

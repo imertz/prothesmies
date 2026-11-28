@@ -17,6 +17,7 @@ import {
 import { reverseDate } from '../../../Various/reverseDate';
 import { barbaraCheckIfIncludedSingle } from '../../Anastoles/prosthikiHmeronBarbara2023';
 import { getEpidosiDays } from '../epidosi/getEpidosiDays';
+import { countsFromKlisiFiling } from '../../regime';
 
 export const getProtaseisAddedDays = (start: string, options: Options) => {
   let text: {
@@ -24,10 +25,8 @@ export const getProtaseisAddedDays = (start: string, options: Options) => {
     ypologismos: string[];
     imeres: string[];
   } = { nomothesia: [], ypologismos: [], imeres: [] };
-  const isPost2026 =
-    new Date(start).getTime() >= new Date('2026-01-01').getTime();
   const isKlisi = options.klisi === true;
-  const useServiceDeadlineAnchor = !isKlisi || isPost2026;
+  const useServiceDeadlineAnchor = !countsFromKlisiFiling(start, options);
 
   if (new Date(start).getTime() >= new Date('2022-01-01').getTime()) {
     if (useServiceDeadlineAnchor) {

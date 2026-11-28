@@ -14,13 +14,14 @@ import {
   getAnastolesAnaDikastirio,
 } from '../../../Dikastiria/dikastiria';
 import { getEpidosiDays } from '../epidosi/getEpidosiDays';
+import { followsN5221 } from '../../regime';
 
 export const getParemvasiProsekAddedDays = (
   start: string,
   options: Options
 ) => {
   // Ν. 5221/2025: Για αγωγές από 1/1/2026
-  if (new Date(start).getTime() >= new Date('2026-01-01').getTime()) {
+  if (followsN5221(start, options)) {
     let text: {
       nomothesia: string[];
       ypologismos: string[];
@@ -229,7 +230,7 @@ export const getParemvasiProsekAddedDays = (
     }
 
     text.imeres.push(
-      `${days} ημέρες από το τέλος της προθεσμίας για επίδοση της αγωγής.`
+      `${days} ημέρες από την κατάθεση της αγωγής.`
     );
     return text;
   }

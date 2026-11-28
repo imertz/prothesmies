@@ -188,4 +188,145 @@ describe('Υπολογισμός Προθεσμιών Νέας Τακτικής'
       'Eντός 120 ημερών από το τέλος της προθεσμίας για επίδοση της κλήσης.',
     ]);
   });
+
+  it('counts protaseis from the filing of a klisi after referral, also after 2026', () => {
+    const klisiFlow = prothesmiesNeasTaktikis('2026-08-03', {
+      topiki: 'Αθηνών',
+      klisi: true,
+    });
+    const parapompi = prothesmiesNeasTaktikis('2026-08-03', {
+      topiki: 'Αθηνών',
+      klisi: true,
+      klisiParapompis: true,
+    });
+
+    // Αύγουστος εκτός: 90 ημέρες από 1/9 λήγουν Κυριακή 29/11, άρα Δευτέρα 30/11.
+    expect(klisiFlow.protaseis).toBe('2026-12-29');
+    expect(parapompi.protaseis).toBe('2026-11-30');
+    expect(parapompi.prosthiki).toBe('2026-12-15');
+    expect(parapompi.protaseisDetails?.imeres).toEqual([
+      'Eντός 90 ημερών από την κατάθεση της κλήσης.',
+    ]);
+    expect(parapompi.protaseisDetails?.nomothesia[0]).toContain(
+      'εμφανίζεται η συντομότερη προθεσμία'
+    );
+    expect(parapompi.protaseisDetails?.nomothesia[0]).toContain(
+      'Γ. Λαζαρίδης, Η νέα δομή της πολιτικής δίκης, 2026, § 13'
+    );
+    expect(parapompi.protaseisDetails?.nomothesia[1]).toContain('237 § 3');
+    expect(parapompi.prosthikiDetails?.ypologismos[1]).toBe(
+      'Προσοχή: αν εφαρμόζονται οι νέες διατάξεις, ο αντίδικος μπορεί να καταθέσει προτάσεις και μετά την προθεσμία που εμφανίζεται εδώ, έως την 29-12-2026.'
+    );
+    expect(parapompi.protaseisDetails?.ypologismos).toContain(
+      'Κατά το νέο άρθρο 237 § 1 ΚΠολΔ (από τη λήξη της προθεσμίας επίδοσης της κλήσης) η προθεσμία λήγει την 29-12-2026.'
+    );
+  });
+
+  it('gives a klisi after referral the earlier date of the two regimes for every deadline', () => {
+    const options = { topiki: 'Αθηνών', dikasimos: '2027-04-08' } as const;
+    const neo = prothesmiesNeasTaktikis('2026-08-03', { ...options, klisi: true });
+    const parapompi = prothesmiesNeasTaktikis('2026-08-03', {
+      ...options,
+      klisiParapompis: true,
+    });
+
+    // Προϊσχύσαν άρθρο 238: 60 και 90 ημέρες από την κατάθεση, αντί για 40 και
+    // 70 από τη λήξη της προθεσμίας επίδοσης.
+    expect(neo.paremvasi).toBe('2026-11-09');
+    expect(parapompi.paremvasi).toBe('2026-10-30');
+    expect(neo.paremvasiProsek).toBe('2026-12-09');
+    expect(parapompi.paremvasiProsek).toBe('2026-11-30');
+    expect(parapompi.paremvasiDetails?.nomothesia[0]).toContain(
+      'εμφανίζεται η συντομότερη προθεσμία'
+    );
+    expect(parapompi.paremvasiDetails?.ypologismos[0]).toBe(
+      'Κατά τις νέες διατάξεις του Ν. 5221/2025 η προθεσμία λήγει την 09-11-2026.'
+    );
+    expect(parapompi.prosthikiDetails?.ypologismos[0]).toBe(
+      'Κατά τις νέες διατάξεις του Ν. 5221/2025 η προθεσμία λήγει την 13-01-2027.'
+    );
+
+    // Οι προθεσμίες από τη δικάσιμο εμφανίζονται και των δύο καθεστώτων.
+    expect(neo.opsigeneis).toBeUndefined();
+    expect(parapompi.opsigeneis).toBe('2027-03-19');
+    expect(parapompi.opsigeneisAntikrousi).toBe('2027-03-29');
+    expect(parapompi.antikrousiArt269).toBe(neo.antikrousiArt269);
+    expect(parapompi.opsigeneisDetails?.nomothesia[0]).toContain(
+      'Προθεσμία του προϊσχύσαντος δικαίου'
+    );
+    expect(parapompi.antikrousiArt269Details?.nomothesia[0]).toContain(
+      'Προθεσμία των νέων διατάξεων'
+    );
+
+    // Η επίδοση μένει στις 30 ημέρες, και το διάστημα δικασίμου σημειώνεται.
+    expect(parapompi.epidosi).toBe(neo.epidosi);
+    expect(parapompi.dikasimosEarliest).toBe(neo.dikasimosEarliest);
+    expect(parapompi.dikasimosCalculationDetails?.ypologismos[0]).toContain(
+      'ισχύει μόνο αν εφαρμόζονται οι νέες διατάξεις'
+    );
+    // Οι λεπτομέρειες της κλήσης κατά τις νέες διατάξεις δεν σημειώνονται.
+    expect(neo.paremvasiDetails?.nomothesia[0]).toContain('Αρθ. 238 § 1');
+  });
+
+  it('never gives a klisi after referral a later date than the new provisions, also abroad', () => {
+    for (const exoterikou of [false, true]) {
+      for (const katathesi of ['2026-01-12', '2026-03-02', '2026-06-22', '2026-08-03', '2026-11-20']) {
+        const options = { topiki: 'Αθηνών', exoterikou } as const;
+        const neo = prothesmiesNeasTaktikis(katathesi, { ...options, klisi: true });
+        const parapompi = prothesmiesNeasTaktikis(katathesi, {
+          ...options,
+          klisiParapompis: true,
+        });
+        for (const key of ['epidosi', 'paremvasi', 'paremvasiProsek', 'protaseis', 'prosthiki'] as const) {
+          expect(parapompi[key] <= neo[key], `${key} ${katathesi} ${exoterikou}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('treats klisiParapompis as a klisi even when klisi is not set', () => {
+    const implied = prothesmiesNeasTaktikis('2026-08-03', {
+      topiki: 'Αθηνών',
+      klisiParapompis: true,
+    });
+    const contradicted = prothesmiesNeasTaktikis('2026-08-03', {
+      topiki: 'Αθηνών',
+      klisi: false,
+      klisiParapompis: true,
+    });
+
+    expect(implied.protaseis).toBe('2026-11-30');
+    expect(contradicted.protaseis).toBe('2026-11-30');
+  });
+
+  it('uses 120 days from the filing of a klisi after referral with foreign residence', () => {
+    const domestic = prothesmiesNeasTaktikis('2026-03-02', {
+      topiki: 'Αθηνών',
+      klisiParapompis: true,
+    });
+    const foreign = prothesmiesNeasTaktikis('2026-03-02', {
+      topiki: 'Αθηνών',
+      klisiParapompis: true,
+      exoterikou: true,
+    });
+
+    expect(foreign.protaseisDetails?.imeres).toEqual([
+      'Eντός 120 ημερών από την κατάθεση της κλήσης.',
+    ]);
+    expect(foreign.protaseis > domestic.protaseis).toBe(true);
+  });
+
+  it('leaves a klisi after referral filed before 2026 on the previous rule', () => {
+    const klisiFlow = prothesmiesNeasTaktikis('2025-03-03', {
+      topiki: 'Αθηνών',
+      klisi: true,
+    });
+    const parapompi = prothesmiesNeasTaktikis('2025-03-03', {
+      topiki: 'Αθηνών',
+      klisiParapompis: true,
+    });
+
+    expect(parapompi.protaseis).toBe(klisiFlow.protaseis);
+    expect(parapompi.protaseisDetails).toEqual(klisiFlow.protaseisDetails);
+  });
 });

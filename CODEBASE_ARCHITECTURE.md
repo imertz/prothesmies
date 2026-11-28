@@ -46,6 +46,7 @@ interface Options {
   yliki?: Yliki;          // Subject-matter jurisdiction
   topiki?: Topiki;        // Territorial jurisdiction (328 Greek court names)
   klisi?: boolean;        // Summons to resume vs. new lawsuit
+  klisiParapompis?: boolean; // Summons after a referral decision: protaseis count from its filing
   mode?: Mode;            // 'neataktiki' | 'eidikes'
 }
 

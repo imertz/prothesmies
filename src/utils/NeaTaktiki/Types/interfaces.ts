@@ -5,6 +5,9 @@ export interface Options {
   yliki?: Yliki;
   topiki?: Topiki;
   klisi?: boolean;
+  // Κλήση μετά από παραπεμπτική απόφαση: οι προτάσεις υπολογίζονται από την
+  // κατάθεση της κλήσης και για καταθέσεις από 1/1/2026 (συντομότερη προθεσμία).
+  klisiParapompis?: boolean;
   mode?: Mode;
 }
 type Yliki = 'Ειρ' | 'Μον' | 'Πολ';

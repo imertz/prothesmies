@@ -15,6 +15,7 @@ import {
 } from '../../../Dikastiria/dikastiria';
 import { barbaraCheckIfIncludedSingle } from '../../Anastoles/prosthikiHmeronBarbara2023';
 import { getEpidosiDays } from '../epidosi/getEpidosiDays';
+import { countsFromKlisiFiling } from '../../regime';
 
 // interface Options {
 //   dimosio?: boolean;
@@ -28,10 +29,7 @@ export const getProtaseis = (start: string, options: Options): string => {
 
   const year = parseInt(start.slice(0, 4));
   if (new Date(start).getTime() >= new Date('2022-01-01').getTime()) {
-    const isKlisi = options.klisi === true;
-    const useServiceDeadlineAnchor =
-      !isKlisi ||
-      new Date(start).getTime() >= new Date('2026-01-01').getTime();
+    const useServiceDeadlineAnchor = !countsFromKlisiFiling(start, options);
 
     if (useServiceDeadlineAnchor) {
       let epidosiDays = getEpidosiDays(start, options?.exoterikou);
